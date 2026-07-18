@@ -1,205 +1,101 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>The Machine - Person of Interest</title>
+    <title>The Machine</title>
     <style>
-        * {
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
             background: #000;
-            font-family: 'Courier New', monospace;
-            color: #0f0;
-            overflow: hidden;
-        }
-        
-        .machine-container {
-            width: 100vw;
-            height: 100vh;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            align-items: center;
+            height: 100vh;
+            font-family: Arial;
         }
         
-        .title {
-            font-size: 32px;
+        #container {
+            text-align: center;
+        }
+        
+        h1 {
+            color: #0f0;
             margin-bottom: 20px;
-            text-shadow: 0 0 20px #0f0;
-            letter-spacing: 3px;
-            animation: flicker 0.15s infinite;
-        }
-        
-        .camera-stream {
-            width: 800px;
-            height: 600px;
-            background: #000;
-            border: 3px solid #0f0;
-            border-radius: 0;
-            box-shadow: 0 0 30px rgba(0, 255, 0, 0.5), inset 0 0 20px rgba(0, 255, 0, 0.1);
-            position: relative;
-            overflow: hidden;
         }
         
         video {
-            width: 100%;
-            height: 100%;
-            display: block;
-            filter: brightness(1.1) contrast(1.2);
-        }
-        
-        .scanlines {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(0, 255, 0, 0.03),
-                rgba(0, 255, 0, 0.03) 1px,
-                transparent 1px,
-                transparent 2px
-            );
-            animation: scan 8s linear infinite;
-        }
-        
-        .corner-marker {
-            position: absolute;
-            width: 20px;
-            height: 20px;
+            width: 600px;
+            height: 400px;
+            background: #111;
             border: 2px solid #0f0;
-        }
-        
-        .top-left { top: 10px; left: 10px; border-right: none; border-bottom: none; }
-        .top-right { top: 10px; right: 10px; border-left: none; border-bottom: none; }
-        .bottom-left { bottom: 10px; left: 10px; border-right: none; border-top: none; }
-        .bottom-right { bottom: 10px; right: 10px; border-left: none; border-top: none; }
-        
-        .controls {
-            margin-top: 30px;
-            display: flex;
-            gap: 15px;
+            display: block;
+            margin: 0 auto;
         }
         
         button {
-            padding: 12px 30px;
-            font-size: 16px;
-            background: #000;
-            color: #0f0;
-            border: 2px solid #0f0;
+            padding: 10px 20px;
+            margin: 10px;
+            background: #0f0;
+            color: #000;
+            border: none;
             cursor: pointer;
-            font-family: 'Courier New', monospace;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            transition: all 0.3s;
-            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+            font-size: 14px;
         }
         
         button:hover {
-            background: #0f0;
-            color: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
-            text-shadow: 0 0 10px #0f0;
+            background: #00ff00;
         }
         
-        button:active {
-            transform: scale(0.95);
-        }
-        
-        .status {
-            position: absolute;
-            bottom: 10px;
-            left: 15px;
-            font-size: 12px;
+        p {
             color: #0f0;
-            text-shadow: 0 0 10px #0f0;
-        }
-        
-        @keyframes flicker {
-            0%, 100% { text-shadow: 0 0 20px #0f0; }
-            50% { text-shadow: 0 0 20px #0f0, 0 0 30px #00ff00; }
-        }
-        
-        @keyframes scan {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(10px); }
+            margin-top: 10px;
         }
     </style>
 </head>
 <body>
-    <div class="machine-container">
-        <div class="title">THE MACHINE - PERSON OF INTEREST</div>
-        
-        <div class="camera-stream">
-            <video id="camera" autoplay playsinline></video>
-            <div class="scanlines"></div>
-            <div class="corner-marker top-left"></div>
-            <div class="corner-marker top-right"></div>
-            <div class="corner-marker bottom-left"></div>
-            <div class="corner-marker bottom-right"></div>
-            <div class="status" id="status">SURVEILLANCE INACTIVE</div>
-        </div>
-        
-        <div class="controls">
-            <button onclick="startCamera()">START SURVEILLANCE</button>
-            <button onclick="stopCamera()">STOP SURVEILLANCE</button>
-            <button onclick="capturePhoto()">CAPTURE</button>
-        </div>
+    <div id="container">
+        <h1>THE MACHINE</h1>
+        <video id="video" autoplay></video>
+        <br>
+        <button onclick="start()">START</button>
+        <button onclick="stop()">STOP</button>
+        <button onclick="snap()">CAPTURE</button>
+        <p id="msg">Click START to begin</p>
     </div>
 
     <script>
-        let stream;
-
-        async function startCamera() {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { width: { ideal: 1280 }, height: { ideal: 720 } }
+        let stream = null;
+        
+        function start() {
+            navigator.mediaDevices.getUserMedia({video: true})
+                .then(s => {
+                    stream = s;
+                    document.getElementById('video').srcObject = s;
+                    document.getElementById('msg').textContent = 'ACTIVE';
+                })
+                .catch(e => {
+                    document.getElementById('msg').textContent = 'ERROR: ' + e;
                 });
-                document.getElementById('camera').srcObject = stream;
-                document.getElementById('status').textContent = 'SURVEILLANCE ACTIVE';
-                document.getElementById('status').style.color = '#0f0';
-            } catch (err) {
-                document.getElementById('status').textContent = 'ERROR: ' + err.message;
-                document.getElementById('status').style.color = '#ff0000';
-                console.error('Camera error:', err);
-            }
         }
-
-        function stopCamera() {
+        
+        function stop() {
             if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-                document.getElementById('camera').srcObject = null;
-                document.getElementById('status').textContent = 'SURVEILLANCE INACTIVE';
-                document.getElementById('status').style.color = '#0f0';
+                stream.getTracks().forEach(t => t.stop());
+                document.getElementById('msg').textContent = 'STOPPED';
             }
         }
-
-        function capturePhoto() {
-            const video = document.getElementById('camera');
-            if (!video.srcObject) {
-                alert('Start surveillance first');
-                return;
-            }
-            const canvas = document.createElement('canvas');
+        
+        function snap() {
+            let video = document.getElementById('video');
+            let canvas = document.createElement('canvas');
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
             canvas.getContext('2d').drawImage(video, 0, 0);
-            const link = document.createElement('a');
-            link.href = canvas.toDataURL('image/png');
-            link.download = 'machine_capture_' + new Date().getTime() + '.png';
+            let link = document.createElement('a');
+            link.href = canvas.toDataURL();
+            link.download = 'capture.png';
             link.click();
         }
-
-        // Auto-start on page load
-        window.addEventListener('load', () => {
-            setTimeout(startCamera, 500);
-        });
     </script>
 </body>
 </html>
